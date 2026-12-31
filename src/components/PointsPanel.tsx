@@ -83,7 +83,7 @@ function PointItem({ point: p, selected, onSelect, onPatch }: { point: PointView
   const hasMatch = p.quotes.some((q) => q.span);
 
   return (
-    <li className={`border-b border-line py-4 ${selected ? "bg-wash outline-8 outline-wash" : ""}`}>
+    <li className={`border-b border-line py-4 ${selected ? "bg-wash shadow-[-8px_0_0_var(--color-wash),8px_0_0_var(--color-wash)]" : ""}`}>
       <p className="text-sm text-soft">{CATEGORY_LABELS[p.category]}</p>
       {editing ? (
         <form

@@ -25,25 +25,41 @@ function segments(review: Review) {
   });
 }
 
+/** Neighbouring segments of the selected quote share one outline, so no line is drawn between them. */
+function runs(review: Review, selected: string | null) {
+  const out: { active: boolean; parts: ReturnType<typeof segments> }[] = [];
+  for (const s of segments(review)) {
+    const active = selected !== null && s.ids.includes(selected);
+    const last = out.at(-1);
+    if (last && last.active === active) last.parts.push(s);
+    else out.push({ active, parts: [s] });
+  }
+  return out;
+}
+
 export default function MessagePanel({ review, selected }: { review: Review; selected: string | null }) {
   return (
     <section id="message" aria-labelledby="message-title" className="bg-wash p-4 sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
       <h2 id="message-title" className="text-xl font-bold">Client&apos;s message</h2>
       {review.request ? (
         <p className="mt-3 whitespace-pre-wrap text-lg leading-relaxed">
-          {segments(review).map((s) => {
-            if (!s.kind) return <span key={s.from}>{s.text}</span>;
-            const active = selected !== null && s.ids.includes(selected);
-            return (
-              <mark
-                key={s.from}
-                data-active={active}
-                className={`${COLOUR[s.kind]} text-ink ${active ? "underline decoration-2 underline-offset-4 outline-2 outline-ink" : ""}`}
-              >
-                {s.text}
-              </mark>
-            );
-          })}
+          {runs(review, selected).map(({ active, parts }) => (
+            <span key={parts[0].from} className={active ? "outline-2 outline-ink" : undefined}>
+              {parts.map((s) =>
+                s.kind ? (
+                  <mark
+                    key={s.from}
+                    data-active={active}
+                    className={`${COLOUR[s.kind]} text-ink ${active ? "underline decoration-2 underline-offset-4" : ""}`}
+                  >
+                    {s.text}
+                  </mark>
+                ) : (
+                  <span key={s.from}>{s.text}</span>
+                ),
+              )}
+            </span>
+          ))}
         </p>
       ) : (
         <p className="mt-3 text-soft">No message was pasted. Use “Edit message” to add one.</p>
