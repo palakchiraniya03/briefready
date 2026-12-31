@@ -137,6 +137,7 @@ test("damaged saved data does not break the page", async ({ page }) => {
 });
 
 test("works with the keyboard only", async ({ page }) => {
+  await expect(box(page)).toBeEnabled();
   await box(page).focus();
   await page.keyboard.type("Need a website for my bakery, quickly. People should see the menu");
   while (!(await page.getByRole("button", { name: "Review message" }).evaluate((b) => b === document.activeElement))) {
