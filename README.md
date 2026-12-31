@@ -98,6 +98,7 @@ BriefReady's server stores no requests and has no database. The pasted text goes
 
 - A matching quote shows the client wrote those words, not that the point's meaning is right. You still need to read it.
 - The AI can miss a conflict or a vague word, or suggest a gap that does not matter. Every point can be edited or removed.
+- One sentence can cover two things, and the AI sometimes lists only one. In live tests, “I’ll supply all photos and text by 10 February” was sometimes filed as content but not as a responsibility, so that live test does not always pass.
 - The free Gemini tier has daily limits. When all listed models reach theirs, AI reviews stop until the limit resets.
 - The rate limit in the server route is per server instance, so it is a safeguard, not a guarantee.
 - Work stays in one browser. There are no accounts or sharing.

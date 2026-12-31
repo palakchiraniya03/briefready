@@ -37,6 +37,33 @@ describe("labels are decided in code", () => {
     expect(r.points.filter((p) => p.category === "design")).toEqual([]);
   });
 
+  it.each([
+    "you handle the design",
+    "you will do the design",
+    "You'll take care of the design.",
+    "you handle the design, hosting and domain setup.",
+    "we will do the website design",
+  ])("drops a design point that only says who designs: “%s”", (said) => {
+    const r = buildReview(`For this site, ${said}`, output({ points: [point({ category: "design", clarity: "vague", quotes: [said] })] }));
+    expect(r.points.filter((p) => p.category === "design")).toEqual([]);
+  });
+
+  it.each([
+    "modern design",
+    "you handle the design, make it colourful",
+    "you will do the design in blue",
+    "you handle the design, something rustic",
+    "I want a simple design",
+  ])("keeps a design point that asks for a style: “%s”", (said) => {
+    const r = buildReview(`For this site, ${said}`, output({ points: [point({ category: "design", clarity: "vague", quotes: [said] })] }));
+    expect(r.points.filter((p) => p.category === "design")).toHaveLength(1);
+  });
+
+  it("keeps a who-designs sentence filed as a responsibility", () => {
+    const r = buildReview("you handle the design", output({ points: [point({ category: "responsibilities", quotes: ["you handle the design"] })] }));
+    expect(r.points[0]).toMatchObject({ category: "responsibilities", status: "confirmed" });
+  });
+
   it.each([["quickly", "unclear"], ["ASAP", "unclear"], ["jaldi", "unclear"], ["quickly, by 15 March", "confirmed"], ["by Friday", "confirmed"]])(
     "deadline “%s” is %s even if the model calls it clear",
     (said, status) => {

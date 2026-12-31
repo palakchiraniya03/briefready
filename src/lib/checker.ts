@@ -31,6 +31,23 @@ const VAGUE_DESIGN =
 const CONCRETE_DATE =
   /\d|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?\b|\b(today|tonight|tomorrow|kal|one|two|three|four|five|six|seven|eight|nine|ten|next (week|month)|end of (the )?(week|month|year))\b/i;
 
+// Words that only hand out the job. Any other word in the quote may describe a style, so the point is kept.
+const JOB_WORDS = new Set(
+  ("you we i they will ll should would can must need to please also and the a all of our your my " +
+    "handle handles do does take takes care manage manages " +
+    "design designing website web site app ui work hosting domain setup development").split(" "),
+);
+
+/** "You handle the design" says who does it, not how it should look. */
+function onlySaysWhoDesigns(quote: string) {
+  const words = quote.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return (
+    words.some((w) => ["you", "we", "i", "they"].includes(w)) &&
+    words.some((w) => w === "design" || w === "designing") &&
+    words.every((w) => JOB_WORDS.has(w))
+  );
+}
+
 function isVague(category: Category, quotes: string[]) {
   const said = quotes.join(" ");
   if (category === "deadline") return VAGUE_DEADLINE.test(said) && !CONCRETE_DATE.test(said);
@@ -68,6 +85,7 @@ export function buildReview(request: string, output: ModelOutput, source: Review
     const quotes = verifyQuotes(request, p.quotes);
     // Nothing to check it against: drop it, so the fixed list reports a key decision as Missing.
     if (!quotes.length) return;
+    if (p.category === "design" && quotes.every((q) => q.span && onlySaysWhoDesigns(q.text))) return;
     const verified = quotes.every((q) => q.span);
     const vague = isVague(p.category, quotes.map((q) => q.text));
     const confirmed = verified && p.clarity === "clear" && !vague;
