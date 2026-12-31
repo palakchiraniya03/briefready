@@ -13,7 +13,9 @@ Categories: project (what is being built and for whom), pages, features, content
 
 points: things the request mentions.
 - Pages or screens the request names or counts always get their own point in the pages category, even if the project point already mentions them. This rule is about points only, not deliverables. A website by itself is not a named page.
-- One idea per point. clarity is "clear" only if a developer could act on it without asking. Words such as "modern", "nice", "quickly", "ASAP", "simple" or "jaldi" are "vague".
+- One idea per point. One sentence can support points in two or more categories: give a point for each, with the same quote. "I will send the menu and prices" is a content point (menu and prices) and a responsibilities point (the client sends them).
+- Saying who does a job ("we take care of the design") is a clear responsibilities point. It is not a vague design style: use design only for how it should look.
+- Never list the same page or feature twice, in points or in deliverables. When separate items have their own points, do not add a combined one. clarity is "clear" only if a developer could act on it without asking. Words such as "modern", "nice", "quickly", "ASAP", "simple" or "jaldi" are "vague".
 - quotes: one or more short passages copied character for character from the request, in its original language and spelling. Never paraphrase, translate or join separate passages.
 - text: plain English. For a clear point, a short statement ("Visitors can see the menu"). For a vague point, a short noun phrase naming the open decision ("Delivery date", "Design style"). Add nothing the quote does not say.
 - question and options: for vague points, one plain question a non-technical client can answer, and 2 to 4 short, concrete answers to choose from. For clear points use "" and [].

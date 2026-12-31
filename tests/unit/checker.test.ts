@@ -17,13 +17,24 @@ describe("labels are decided in code", () => {
       points: [
         point({ text: "Has a menu", quotes: ["a menu"] }),
         point({ text: "Online ordering", quotes: ["order online"] }),
-        point({ text: "No quote at all", quotes: [] }),
         point({ text: "One good quote, one invented", quotes: ["a menu", "with prices"] }),
       ],
     }));
-    expect(r.points.slice(0, 4).map((p) => [p.status, p.flag])).toEqual([
-      ["confirmed", undefined], ["unclear", "quote"], ["unclear", "quote"], ["unclear", "quote"],
+    expect(r.points.slice(0, 3).map((p) => [p.status, p.flag])).toEqual([
+      ["confirmed", undefined], ["unclear", "quote"], ["unclear", "quote"],
     ]);
+  });
+
+  it("drops a point with no quote, so a key decision is reported as Missing", () => {
+    const r = buildReview("Need a site with a menu", output({
+      points: [
+        point({ category: "deadline", text: "Invented date", quotes: [] }),
+        point({ category: "design", text: "Invented style", quotes: ["  "] }),
+      ],
+    }));
+    expect(r.points.map((p) => p.text)).not.toContain("Invented date");
+    expect(r.points.filter((p) => p.category === "deadline")).toMatchObject([{ status: "missing" }]);
+    expect(r.points.filter((p) => p.category === "design")).toEqual([]);
   });
 
   it.each([["quickly", "unclear"], ["ASAP", "unclear"], ["jaldi", "unclear"], ["quickly, by 15 March", "confirmed"], ["by Friday", "confirmed"]])(

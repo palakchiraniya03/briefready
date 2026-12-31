@@ -8,6 +8,7 @@ import { buildReview } from "@/lib/checker";
 import { analyseWithGemini } from "@/lib/gemini";
 import { findQuote } from "@/lib/quotes";
 import type { KeyDecision } from "@/lib/types";
+import { accuracyProblems } from "../checks";
 import { SAMPLES } from "../samples";
 
 it.concurrent.for(SAMPLES)("$name", { timeout: 60_000 }, async (s, { expect }) => {
@@ -28,4 +29,6 @@ it.concurrent.for(SAMPLES)("$name", { timeout: 60_000 }, async (s, { expect }) =
   for (const k of s.open) expect.soft(open, "expected open").toContain(k);
   for (const k of s.settled) expect.soft(open, "expected settled").not.toContain(k as KeyDecision);
   expect.soft(review.conflicts.length > 0, "conflict").toBe(s.conflict);
+  const seen = review.points.map((p) => ({ ...p, quotes: p.quotes.map((q) => q.text) }));
+  expect.soft(accuracyProblems(s.name, seen, review.deliverables.map((d) => d.title)), "accuracy").toEqual([]);
 });

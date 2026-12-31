@@ -66,7 +66,9 @@ export function buildReview(request: string, output: ModelOutput, source: Review
 
   output.points.forEach((p, i) => {
     const quotes = verifyQuotes(request, p.quotes);
-    const verified = quotes.length > 0 && quotes.every((q) => q.span);
+    // Nothing to check it against: drop it, so the fixed list reports a key decision as Missing.
+    if (!quotes.length) return;
+    const verified = quotes.every((q) => q.span);
     const vague = isVague(p.category, quotes.map((q) => q.text));
     const confirmed = verified && p.clarity === "clear" && !vague;
     review.points.push({
