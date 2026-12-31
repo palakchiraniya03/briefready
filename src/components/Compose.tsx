@@ -116,7 +116,7 @@ export default function Compose(p: Props) {
           <div role="status">
             {p.busy && (
               <div className="working mt-4 overflow-hidden">
-                <p className="pb-2">Finding clear points, vague words and gaps, then checking every quote. This can take up to a minute.</p>
+                <p className="pb-2">Finding clear points, vague words and gaps, then checking every quote. This can take up to 30 seconds.</p>
               </div>
             )}
           </div>

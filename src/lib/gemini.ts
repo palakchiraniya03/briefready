@@ -1,9 +1,12 @@
 import { modelJsonSchema, parseModelOutput, type ModelOutput } from "./model-output";
 
 const DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.6-flash";
-// Three attempts must fit in the total, or a slow model stops the last backup from being tried.
-const ATTEMPT_MS = 20_000;
-const TOTAL_MS = 50_000;
+// The total is what a user waits at most. Two attempts that time out leave no room for a third.
+const ATTEMPT_MS = 12_000;
+const TOTAL_MS = 25_000;
+// A 503 from this model is usually brief, so it gets one more try before the backups.
+const RETRY_MODEL = "gemini-3.5-flash-lite";
+const RETRY_WAIT_MS = 1_000;
 
 export const SYSTEM_PROMPT = `You help freelance developers read a client's project request. Extract what the request says, what is vague, what is left out and what contradicts itself. You never guess.
 
@@ -48,8 +51,10 @@ export async function analyseWithGemini(request: string): Promise<AnalyseResult>
 
   const deadline = Date.now() + TOTAL_MS;
   let busy = false;
+  let retried = false;
   // Each model has its own quota, so a limit or outage on one falls through to the next.
-  for (const model of models) {
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
     const left = deadline - Date.now();
     if (left < 3_000) break;
     try {
@@ -64,6 +69,11 @@ export async function analyseWithGemini(request: string): Promise<AnalyseResult>
         // Status only: never log the request text or the key.
         console.error(`Gemini ${model} returned ${res.status}`);
         if (res.status === 429 || res.status === 503) busy = true;
+        if (res.status === 503 && model === RETRY_MODEL && !retried) {
+          retried = true;
+          await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT_MS));
+          i--; // same model again
+        }
         continue;
       }
       const data = await res.json();
