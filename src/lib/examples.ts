@@ -34,6 +34,6 @@ export const SAMPLE_OUTPUT: ModelOutput = {
   ],
   conflicts: [],
   deliverables: [
-    { title: "Menu page", detail: "Visitors can view the menu", quote: "see the menu", toConfirm: ["Photos and prices"] },
+    { title: "Menu page", detail: "Visitors can view the menu", quote: "see the menu", toConfirm: [{ category: "content", text: "Photos and prices" }] },
   ],
 };

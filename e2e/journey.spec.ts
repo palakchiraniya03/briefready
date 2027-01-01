@@ -177,6 +177,9 @@ test("four steps with a conflict, skipping ahead and back", async ({ page }) => 
   await page.getByRole("button", { name: "Café, contradicts itself" }).click();
   await page.getByRole("button", { name: "Review message" }).click();
 
+  const details = page.getByLabel("Deliverable 1 details");
+  await expect(details).toHaveValue("Customers can order online. Prices: To be confirmed.");
+
   // An unfinished brief can still be copied.
   await stepBar(page).getByRole("button", { name: /Copy the brief/ }).click();
   await expect(guide(page)).toContainText("Some things are still open. You can copy the brief as it is.");
@@ -193,6 +196,7 @@ test("four steps with a conflict, skipping ahead and back", async ({ page }) => 
   await stepBar(page).getByRole("button", { name: /Ask the client/ }).click();
   await fourSteps(page);
   await expect(page.getByLabel("Pages", { exact: true })).toHaveValue("Agreed");
+  await expect(details).toHaveValue("Customers can order online.");
 
   // Start again from the compose screen: the steps lead back to the review.
   await page.getByRole("button", { name: "Edit message" }).click();

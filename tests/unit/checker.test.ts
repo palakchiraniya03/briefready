@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deliverableText } from "@/lib/brief";
 import { blankReview, buildReview } from "@/lib/checker";
 import { parseModelOutput, type ModelOutput } from "@/lib/model-output";
 import { KEY_DECISIONS } from "@/lib/types";
@@ -100,11 +101,11 @@ describe("labels are decided in code", () => {
   it("writes To be confirmed for deliverable details the message does not support", () => {
     const r = buildReview("Need a menu page", output({
       deliverables: [
-        { title: "Menu page", detail: "Visitors can view the menu", quote: "menu page", toConfirm: ["Photos and prices"] },
+        { title: "Menu page", detail: "Visitors can view the menu", quote: "menu page", toConfirm: [{ category: "content", text: "Photos and prices" }] },
         { title: "Blog", detail: "Weekly posts", quote: "a weekly blog", toConfirm: [] },
       ],
     }));
-    expect(r.deliverables.map((d) => d.detail)).toEqual([
+    expect(r.deliverables.map((d) => deliverableText(r, d))).toEqual([
       "Visitors can view the menu. Photos and prices: To be confirmed.", "To be confirmed.",
     ]);
   });

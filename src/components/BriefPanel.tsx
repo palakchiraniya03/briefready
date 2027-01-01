@@ -1,6 +1,6 @@
 "use client";
 
-import { briefFields, briefText, fieldText, suggestField } from "@/lib/brief";
+import { briefFields, briefText, deliverableText, fieldText, suggestField } from "@/lib/brief";
 import { CATEGORY_LABELS, type Category, type Deliverable, type Review } from "@/lib/types";
 import CopyButton from "./CopyButton";
 import type { Change } from "./ReviewScreen";
@@ -49,7 +49,7 @@ export default function BriefPanel({ review, onChange, onCopied }: { review: Rev
         {review.deliverables.map((d, i) => (
           <li key={d.id} className="border-b border-line py-3">
             <input aria-label={`Deliverable ${i + 1} name`} className="field font-semibold" maxLength={120} placeholder="Name, for example: Menu page" value={d.title} onChange={(e) => setItem(d.id, { title: e.target.value })} />
-            <textarea aria-label={`Deliverable ${i + 1} details`} className="field grow-text mt-2 resize-y" rows={2} maxLength={1000} placeholder="What it must do, and what is to be confirmed" value={d.detail} onChange={(e) => setItem(d.id, { detail: e.target.value })} />
+            <textarea aria-label={`Deliverable ${i + 1} details`} className="field grow-text mt-2 resize-y" rows={2} maxLength={1000} placeholder="What it must do, and what is to be confirmed" value={deliverableText(review, d)} onChange={(e) => setItem(d.id, { detail: e.target.value, open: [] })} />
             <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
               <label className="flex min-h-11 items-center gap-2">
                 <input type="checkbox" className="size-5 accent-ink" checked={d.agreed} onChange={(e) => setItem(d.id, { agreed: e.target.checked })} />

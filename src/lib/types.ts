@@ -65,6 +65,8 @@ const deliverable = z.object({
   title: z.string(),
   detail: z.string(),
   agreed: z.boolean(),
+  /** Details waiting for an answer. Each is hidden once its category has nothing open. */
+  open: z.array(z.object({ category: z.enum(CATEGORIES), text: z.string() })).optional(),
 });
 
 export const reviewSchema = z.object({

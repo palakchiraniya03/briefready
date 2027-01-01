@@ -2,7 +2,7 @@ import { TBC } from "./checker";
 import { spansOverlap } from "./quotes";
 import {
   CATEGORIES, CATEGORY_LABELS, KEY_DECISIONS,
-  type Category, type Conflict, type Point, type Review, type Status,
+  type Category, type Conflict, type Deliverable, type Point, type Review, type Status,
 } from "./types";
 
 export const MAX_QUESTIONS = 6;
@@ -134,10 +134,18 @@ export function questionsText(r: Review): string {
   return `Hi! Thanks for your message. Before I start, could you help me with ${picked.length === 1 ? "one question" : "a few questions"}?\n\n${lines.join("\n")}`;
 }
 
+/** Details of an item that still wait for an answer are listed after its description. */
+export function deliverableText(r: Review, d: Deliverable): string {
+  const waiting = (d.open ?? []).filter(
+    (o) => viewPoints(r).some((p) => p.category === o.category && p.shown !== "confirmed") || activeConflicts(r).some((c) => c.category === o.category),
+  );
+  return [d.detail, waiting.length && `${waiting.map((o) => o.text).join(", ")}: ${TBC}.`].filter(Boolean).join(" ");
+}
+
 export function briefText(r: Review): string {
   const out = ["PROJECT BRIEF (DRAFT)", readiness(r).label, ""];
   for (const c of briefFields(r)) out.push(`${CATEGORY_LABELS[c]}:`, fieldText(r, c).trim() || TBC, "");
-  const items = r.deliverables.filter((d) => d.title.trim() || d.detail.trim());
+  const items = r.deliverables.map((d) => ({ ...d, detail: deliverableText(r, d) })).filter((d) => d.title.trim() || d.detail.trim());
   if (items.length) {
     out.push("Things to hand over:");
     for (const d of items) out.push(`[${d.agreed ? "x" : " "}] ${[d.title.trim(), d.detail.trim()].filter(Boolean).join(": ")}`);

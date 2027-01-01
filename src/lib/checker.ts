@@ -135,12 +135,12 @@ export function buildReview(request: string, output: ModelOutput, source: Review
 
   output.deliverables.forEach((d, i) => {
     const supported = findQuote(request, d.quote) !== null;
-    const detail = supported ? d.detail : "";
-    const open = d.toConfirm.length ? `${d.toConfirm.join(", ")}: ${TBC}.` : detail ? "" : `${TBC}.`;
+    const detail = supported ? d.detail : `${TBC}.`;
     review.deliverables.push({
       id: `d${i}`,
       title: d.title,
-      detail: [detail && (/[.!?]$/.test(detail) ? detail : `${detail}.`), open].filter(Boolean).join(" "),
+      detail: !detail || /[.!?]$/.test(detail) ? detail : `${detail}.`,
+      open: d.toConfirm,
       agreed: false,
     });
   });

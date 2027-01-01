@@ -10,7 +10,7 @@ const cafe = {
     { category: "features", clarity: "clear", text: "Loyalty points", quotes: ["loyalty programme"], question: "Do you want loyalty points?", options: [] },
     { category: "deadline", clarity: "clear", text: "Delivery by 15 March", quotes: ["by 15 March"], question: "", options: [] },
   ],
-  gaps: [], deliverables: [{ title: "Order page", detail: "Customers can order online", quote: "order online", toConfirm: ["Prices"] }],
+  gaps: [], deliverables: [{ title: "Order page", detail: "Customers can order online", quote: "order online", toConfirm: [{ category: "content", text: "Prices" }] }],
   conflicts: [{ category: "pages", text: "One page or several pages", quoteA: "Just one page", quoteB: "separate pages for menu and orders", question: "Do you want one page or separate pages?" }],
 };
 const bakery = {

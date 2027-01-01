@@ -23,7 +23,7 @@ const modelDeliverable = z.object({
   title: z.string(),
   detail: z.string(),
   quote: z.string(),
-  toConfirm: z.array(z.string()),
+  toConfirm: z.array(z.object({ category, text: z.string() })),
 });
 
 /** What we ask Gemini for. */
@@ -81,7 +81,7 @@ export function parseModelOutput(raw: unknown): ModelOutput | null {
         ...d,
         title: clean(d.title, 120),
         detail: clean(d.detail),
-        toConfirm: d.toConfirm.map((t) => clean(t, 120)).filter(Boolean).slice(0, 5),
+        toConfirm: d.toConfirm.map((t) => ({ ...t, text: clean(t.text, 120) })).filter((t) => t.text).slice(0, 5),
       }))
       .filter((d) => d.title),
   };

@@ -28,7 +28,7 @@ gaps: important things the request does not mention, at most 6, only for pages, 
 
 conflicts: pairs of statements in the request that cannot both be true ("just one page" and "separate pages for menu and orders"). quoteA and quoteB are exact copies from two different places. text is a short noun phrase naming the issue ("One page or several pages"). question asks the client to choose. Vague wording or missing detail is not a conflict. Return [] if there are none.
 
-deliverables: concrete things to build that the request asks for. title is short ("Menu page"). detail states only what the request says. quote is an exact copy that supports it. toConfirm lists open details as short noun phrases.
+deliverables: concrete things to build that the request asks for. title is short ("Menu page"). detail states only what the request says. quote is an exact copy that supports it. toConfirm lists only details of this item that you already listed as a vague point or a gap, each as a short noun phrase with the same category as that point or gap. Otherwise return [].
 
 If the text is not a request to build or design something (random characters, a greeting, an unrelated text), set isProjectRequest to false and return empty lists.`;
 

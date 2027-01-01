@@ -75,6 +75,24 @@ describe("copied text", () => {
   });
 });
 
+describe("deliverable details", () => {
+  const answer = (r: Review, category: string): Review => ({ ...r, points: r.points.map((p) => (p.category === category ? { ...p, answer: "Yes" } : p)) });
+  it("stop saying To be confirmed once their question is answered", () => {
+    expect(briefText(answer(bakery(), "deadline"))).toContain("Photos and prices: To be confirmed.");
+    expect(briefText(answer(bakery(), "content"))).toContain("[ ] Menu page: Visitors can view the menu.\n".trim());
+    expect(briefText(answer(bakery(), "content"))).not.toContain("Photos and prices: To be confirmed.");
+  });
+  it("leave no To be confirmed in a finished brief", () => {
+    expect(readiness(answerAll(bakery())).ready).toBe(true);
+    expect(briefText(answerAll(bakery()))).not.toContain("To be confirmed");
+  });
+  it("keep the user's own wording", () => {
+    const r = bakery();
+    r.deliverables[0] = { ...r.deliverables[0], detail: "My text", open: [] };
+    expect(briefText(r)).toContain("[ ] Menu page: My text");
+  });
+});
+
 describe("saved work", () => {
   it("survives a round trip", () => {
     const state = { draft: "hi", review: bakery(), view: "review" as const };
