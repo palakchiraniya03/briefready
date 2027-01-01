@@ -4,7 +4,16 @@ import { MAX_REQUEST, reviewSchema } from "./types";
 
 const KEY = "briefready:v1";
 
+/** Where the user is in the four steps. */
+const progressSchema = z.object({
+  step: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+  asked: z.boolean().optional(),
+  copied: z.boolean().optional(),
+});
+export type Progress = z.infer<typeof progressSchema>;
+
 const stateSchema = z.object({
+  progress: progressSchema.optional(),
   draft: z.string().max(MAX_REQUEST * 2),
   review: reviewSchema.nullable(),
   view: z.enum(["compose", "review"]),

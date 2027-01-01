@@ -7,6 +7,7 @@ import { getState, setState, useAppState, useSaveFailed, type AppState } from "@
 import { MAX_REQUEST, MIN_REQUEST, reviewSchema, type Review } from "@/lib/types";
 import Compose, { type Problem } from "./Compose";
 import ReviewScreen from "./ReviewScreen";
+import StepBar from "./StepBar";
 
 const NO_NETWORK = "Could not reach BriefReady. Check your internet connection.";
 
@@ -26,7 +27,7 @@ export default function App() {
 
   function open(review: Review) {
     setProblem(null);
-    setState({ review, view: "review" });
+    setState({ review, view: "review", progress: {} });
     window.scrollTo(0, 0);
   }
 
@@ -79,7 +80,7 @@ export default function App() {
   }
 
   function startOver() {
-    withUndo("Started over.", () => setState({ draft: "", review: null, view: "compose" }));
+    withUndo("Started over.", () => setState({ draft: "", review: null, view: "compose", progress: {} }));
     setProblem(null);
     window.scrollTo(0, 0);
   }
@@ -108,11 +109,22 @@ export default function App() {
         {state?.view === "review" && state.review ? (
           <ReviewScreen
             review={state.review}
-            onChange={(review, undoMessage) =>
-              undoMessage ? withUndo(undoMessage, () => setState({ review })) : setState({ review })
+            progress={state.progress ?? {}}
+            onProgress={(progress) => setState({ progress })}
+            onChange={(review, progress, undoMessage) =>
+              undoMessage ? withUndo(undoMessage, () => setState({ review, progress })) : setState({ review, progress })
             }
           />
         ) : (
+          <>
+          <div className="mx-auto max-w-[1180px] px-4 pt-4 sm:px-6">
+            <StepBar
+              current={1}
+              done={[]}
+              onStep={state?.review ? (step) => setState({ view: "review", progress: { ...state.progress, step } }) : undefined}
+            />
+            <p className="mt-3 text-xl font-bold">Paste your client&apos;s message below, then press “Review message”.</p>
+          </div>
           <Compose
             draft={state?.draft ?? ""}
             ready={state !== null}
@@ -129,6 +141,7 @@ export default function App() {
             onTemplate={() => open(blankReview(getState().draft.trim()))}
             onSample={() => open(buildReview(EXAMPLES[0].text, SAMPLE_OUTPUT, "sample"))}
           />
+          </>
         )}
       </main>
 

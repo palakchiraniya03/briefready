@@ -5,7 +5,7 @@ import { CATEGORY_LABELS, type Category, type Deliverable, type Review } from "@
 import CopyButton from "./CopyButton";
 import type { Change } from "./ReviewScreen";
 
-export default function BriefPanel({ review, onChange }: { review: Review; onChange: Change }) {
+export default function BriefPanel({ review, onChange, onCopied }: { review: Review; onChange: Change; onCopied: () => void }) {
   const setField = (c: Category, value: string | undefined) => {
     const briefEdits = { ...review.briefEdits };
     if (value === undefined || value === suggestField(review, c)) delete briefEdits[c];
@@ -16,9 +16,9 @@ export default function BriefPanel({ review, onChange }: { review: Review; onCha
     onChange({ ...review, deliverables: review.deliverables.map((d) => (d.id === id ? { ...d, ...patch } : d)) });
 
   return (
-    <section id="brief" aria-labelledby="brief-title" className="min-w-0">
-      <h2 id="brief-title" className="text-xl font-bold">Draft brief</h2>
-      <p className="mt-1 text-sm text-soft">Edit anything. Open decisions say “To be confirmed” until you add the client&apos;s answer.</p>
+    <section id="brief" aria-labelledby="brief-title" className="min-w-0 scroll-mt-28">
+      <h2 id="brief-title" className="text-xl font-bold">Your brief</h2>
+      <p className="mt-1 text-sm text-soft">Change anything. Open points say “To be confirmed” until you add the client&apos;s answer.</p>
 
       <div className="mt-4 grid gap-4">
         {briefFields(review).map((c) => (
@@ -43,8 +43,8 @@ export default function BriefPanel({ review, onChange }: { review: Review; onCha
         ))}
       </div>
 
-      <h3 className="mt-8 text-lg font-bold">Deliverables checklist</h3>
-      {review.deliverables.length === 0 && <p className="mt-1 text-soft">No deliverables yet. Add each thing you will hand over, such as “Menu page”.</p>}
+      <h3 className="mt-8 text-lg font-bold">Things to hand over</h3>
+      {review.deliverables.length === 0 && <p className="mt-1 text-soft">Nothing listed yet. Add each thing you will give the client, such as “Menu page”.</p>}
       <ul className="mt-2">
         {review.deliverables.map((d, i) => (
           <li key={d.id} className="border-b border-line py-3">
@@ -64,10 +64,10 @@ export default function BriefPanel({ review, onChange }: { review: Review; onCha
         className="btn btn-line mt-3"
         onClick={() => onChange({ ...review, deliverables: [...review.deliverables, { id: `u${crypto.randomUUID()}`, title: "", detail: "", agreed: false }] })}
       >
-        Add deliverable
+        Add item
       </button>
 
-      <div className="mt-6"><CopyButton text={briefText(review)} label="Copy brief" /></div>
+      <div className="mt-6"><CopyButton text={briefText(review)} label="Copy brief" onCopied={onCopied} /></div>
     </section>
   );
 }

@@ -39,8 +39,8 @@ function runs(review: Review, selected: string | null) {
 
 export default function MessagePanel({ review, selected }: { review: Review; selected: string | null }) {
   return (
-    <section id="message" aria-labelledby="message-title" className="bg-wash p-4 sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
-      <h2 id="message-title" className="text-xl font-bold">Client&apos;s message</h2>
+    <section id="message" aria-labelledby="message-title" className="scroll-mt-28 bg-wash p-4 sm:p-5 xl:sticky xl:top-28 xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto">
+      <h2 id="message-title" className="text-xl font-bold">What the client said</h2>
       {review.request ? (
         <p className="mt-3 whitespace-pre-wrap text-lg leading-relaxed">
           {runs(review, selected).map(({ active, parts }) => (

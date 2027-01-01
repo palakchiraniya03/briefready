@@ -30,6 +30,16 @@ export function viewPoints(r: Review): PointView[] {
     });
 }
 
+/** Everything still waiting for the client's answer, in the order the screen lists it. */
+export function openItems(r: Review) {
+  const points = viewPoints(r).filter((p) => p.shown !== "confirmed" && !p.inConflict);
+  return [
+    ...activeConflicts(r).map((c) => c.id),
+    ...points.filter((p) => p.shown === "unclear").map((p) => p.id),
+    ...points.filter((p) => p.shown === "missing").map((p) => p.id),
+  ];
+}
+
 /** Key decisions that are not settled yet. */
 export function openDecisions(r: Review) {
   const points = viewPoints(r);
@@ -129,7 +139,7 @@ export function briefText(r: Review): string {
   for (const c of briefFields(r)) out.push(`${CATEGORY_LABELS[c]}:`, fieldText(r, c).trim() || TBC, "");
   const items = r.deliverables.filter((d) => d.title.trim() || d.detail.trim());
   if (items.length) {
-    out.push("Deliverables:");
+    out.push("Things to hand over:");
     for (const d of items) out.push(`[${d.agreed ? "x" : " "}] ${[d.title.trim(), d.detail.trim()].filter(Boolean).join(": ")}`);
     out.push("");
   }

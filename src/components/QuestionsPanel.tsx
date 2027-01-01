@@ -3,17 +3,18 @@
 import { questions, questionsText } from "@/lib/brief";
 import type { Review } from "@/lib/types";
 import CopyButton from "./CopyButton";
-import { goToAnswer } from "./go-to-answer";
 import type { Change } from "./ReviewScreen";
 
-export default function QuestionsPanel({ review, onChange }: { review: Review; onChange: Change }) {
+type Props = { review: Review; onChange: Change; onCopied: () => void; onAnswer: () => void };
+
+export default function QuestionsPanel({ review, onChange, onCopied, onAnswer }: Props) {
   const list = questions(review);
   const picked = list.filter((q) => q.included);
   const spare = list.filter((q) => !q.included);
   const include = (id: string, on: boolean) => onChange({ ...review, questionIncluded: { ...review.questionIncluded, [id]: on } });
 
   return (
-    <section id="questions" aria-labelledby="questions-title" className="min-w-0 bg-wash p-4 sm:p-5">
+    <section id="questions" aria-labelledby="questions-title" className="min-w-0 scroll-mt-28 bg-wash p-4 sm:p-5">
       <h2 id="questions-title" className="text-xl font-bold">Ask the client</h2>
       {list.length === 0 ? (
         <p className="mt-2">No questions left. Every decision has an answer.</p>
@@ -53,10 +54,10 @@ export default function QuestionsPanel({ review, onChange }: { review: Review; o
               </ul>
             </div>
           )}
-          <div className="mt-5"><CopyButton text={questionsText(review)} label="Copy questions" disabled={!questionsText(review)} /></div>
+          <div className="mt-5"><CopyButton text={questionsText(review)} label="Copy questions" disabled={!questionsText(review)} onCopied={onCopied} /></div>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
             <p className="font-semibold">Got a reply?</p>
-            <button type="button" className="btn btn-line" onClick={goToAnswer}>Add the client&apos;s answers</button>
+            <button type="button" className="btn btn-line" onClick={onAnswer}>Add the client&apos;s answers</button>
           </div>
         </>
       )}

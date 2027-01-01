@@ -20,8 +20,8 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   features: "Features",
   content: "Content",
   deadline: "Deadline",
-  responsibilities: "Responsibilities",
-  done: "Definition of done",
+  responsibilities: "Who does what",
+  done: "Done when",
   design: "Design style",
   other: "Other notes",
 };

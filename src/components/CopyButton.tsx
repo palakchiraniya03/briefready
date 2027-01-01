@@ -20,7 +20,9 @@ async function copy(text: string) {
   }
 }
 
-export default function CopyButton({ text, label, disabled }: { text: string; label: string; disabled?: boolean }) {
+type Props = { text: string; label: string; disabled?: boolean; main?: boolean; onCopied?: () => void };
+
+export default function CopyButton({ text, label, disabled, main, onCopied }: Props) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
@@ -31,7 +33,17 @@ export default function CopyButton({ text, label, disabled }: { text: string; la
 
   return (
     <div>
-      <button className="btn btn-dark" disabled={disabled} onClick={async () => setResult((await copy(text)) ? "copied" : "failed")}>{label}</button>
+      <button
+        className={`btn ${main ? "btn-dark min-h-12 px-6" : "btn-line"}`}
+        disabled={disabled}
+        onClick={async () => {
+          const done = await copy(text);
+          setResult(done ? "copied" : "failed");
+          if (done) onCopied?.();
+        }}
+      >
+        {label}
+      </button>
       <span role="status" className="ml-3 font-semibold">{result === "copied" && "Copied"}</span>
       {result === "failed" && (
         <label className="mt-3 block">
