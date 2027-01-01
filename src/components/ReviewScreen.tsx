@@ -68,8 +68,8 @@ export default function ReviewScreen({ review, progress, onProgress, onChange }:
     if (!jump) return;
     const input = document.getElementById(`answer-${answering}`);
     input?.focus({ preventScroll: true });
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    input?.closest("[data-answer]")?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    // Jump at once: a smooth scroll is cancelled by any other scroll and can leave the box out of view.
+    input?.closest("[data-answer]")?.scrollIntoView({ block: "center" });
     // Only a press of the button should move the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jump]);
