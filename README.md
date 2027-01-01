@@ -6,7 +6,9 @@ It is for freelance developers, small agencies and student teams who get request
 
 Built by Team Querly (Palak, solo) for the MeetAndHack hackathon.
 
-![Review screen](docs/screens/review.png)
+![A real Gemini review of the Café example on desktop, with its contradiction flagged](docs/screens/review.png)
+
+<img src="docs/screens/phone.png" alt="A real Gemini review of the Bakery example on a phone" width="320">
 
 ## Run it
 

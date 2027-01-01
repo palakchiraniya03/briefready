@@ -206,7 +206,7 @@ test("four steps with a conflict, skipping ahead and back", async ({ page }) => 
 test("confirmed points are tucked away, and More works by keyboard", async ({ page }) => {
   await review(page, "Need a website for my bakery, quickly. People should see the menu");
   const found = page.locator("#points");
-  for (const line of ["The client said this, but it could mean different things.", "The client did not mention this.", "The client said this clearly."]) {
+  for (const line of ["The client said this, but it could mean different things.", "The client did not mention this.", "The client said this clearly, or you added their answer."]) {
     await expect(found.getByText(line)).toBeVisible();
   }
   await expect(found.getByText("Ask: When do you need it finished?")).toBeVisible();
@@ -232,6 +232,13 @@ test("confirmed points are tucked away, and More works by keyboard", async ({ pa
   // It is now an open point, so it stays on screen with the confirmed ones hidden.
   await found.getByRole("button", { name: "Hide", exact: true }).click();
   await expect(found.getByText("Visitors can see the menu")).toBeVisible();
+});
+
+test("Review message is on the first screen", async ({ page }, info) => {
+  // A 1440x900 window leaves less than that for the page, once the browser's own bars are counted.
+  if (info.project.name === "desktop") await page.setViewportSize({ width: 1440, height: 760 });
+  await expect(page.getByRole("button", { name: "Review message" })).toBeInViewport({ ratio: 1 });
+  await noSideScroll(page);
 });
 
 test("bad input gets a clear message", async ({ page }) => {

@@ -11,7 +11,7 @@ type Answering = { open: boolean; onOpen: (open: boolean) => void };
 const GROUPS: { status: Status; title: string; colour: string; means: string; empty: string }[] = [
   { status: "unclear", title: "Unclear", colour: "bg-vague", means: "The client said this, but it could mean different things.", empty: "Nothing unclear is left." },
   { status: "missing", title: "Missing", colour: "bg-gap", means: "The client did not mention this.", empty: "Nothing is missing." },
-  { status: "confirmed", title: "Confirmed", colour: "bg-yes", means: "The client said this clearly.", empty: "Nothing is confirmed yet." },
+  { status: "confirmed", title: "Confirmed", colour: "bg-yes", means: "The client said this clearly, or you added their answer.", empty: "Nothing is confirmed yet." },
 ];
 
 type Props = {

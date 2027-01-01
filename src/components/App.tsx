@@ -123,7 +123,7 @@ export default function App() {
               done={[]}
               onStep={state?.review ? (step) => setState({ view: "review", progress: { ...state.progress, step } }) : undefined}
             />
-            <p className="mt-3 text-xl font-bold">Paste your client&apos;s message below, then press “Review message”.</p>
+            <p className="mt-2 text-base font-bold leading-snug sm:text-xl">Paste your client&apos;s message below, then press “Review message”.</p>
           </div>
           <Compose
             draft={state?.draft ?? ""}

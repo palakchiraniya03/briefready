@@ -31,45 +31,28 @@ export default function Compose(p: Props) {
   }, [p.problem]);
 
   return (
-    <div className="mx-auto grid max-w-[1180px] gap-x-14 gap-y-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:py-14">
-      <section>
-        <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">Turn a client&apos;s message into a clear brief</h1>
-        <p className="mt-4 max-w-[60ch] text-lg text-soft">
+    <div className="mx-auto grid max-w-[1180px] gap-x-14 gap-y-10 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:py-6">
+      <section className="flex flex-col">
+        <h1 className="text-2xl font-extrabold leading-[1.05] tracking-tight sm:text-4xl">Turn a client&apos;s message into a clear brief</h1>
+        <p className="max-w-[60ch] text-soft max-sm:order-last max-sm:mt-6 sm:mt-3 sm:text-lg">
           Paste the request you received. BriefReady shows what is confirmed, unclear or missing, and writes the questions to ask before you quote.
         </p>
 
         <form
-          className="mt-7"
+          className="mt-3 sm:mt-4"
           onSubmit={(e) => {
             e.preventDefault();
             p.onAnalyse();
           }}
         >
-          <label htmlFor="request" className="text-lg font-bold">Client&apos;s message</label>
-          <textarea
-            id="request"
-            ref={box}
-            className="field mt-2 min-h-52 resize-y text-lg"
-            placeholder="Paste a WhatsApp message or email here"
-            value={p.draft}
-            disabled={!p.ready || p.busy}
-            aria-invalid={tooLong || (!!p.problem && !p.problem.canFallBack)}
-            aria-describedby="request-count request-privacy"
-            onChange={(e) => p.onDraft(e.target.value.slice(0, MAX_REQUEST * 2))}
-          />
-          <p id="request-count" className={`text-sm ${tooLong ? "font-semibold text-[#b3123f]" : "text-soft"}`}>
-            {p.draft.trim().length.toLocaleString("en")} of {MAX_REQUEST.toLocaleString("en")} characters
-            {tooLong && ". Shorten the message to continue."}
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">Try an example:</span>
+          <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+            <span className="col-span-2 text-sm font-semibold">Try an example:</span>
             {EXAMPLES.map((e) => (
               <button
                 key={e.name}
                 type="button"
                 disabled={!p.ready || p.busy}
-                className="min-h-9 rounded-md border border-line px-2.5 text-sm hover:border-ink"
+                className="min-h-9 rounded-md border border-line px-2.5 text-sm leading-tight hover:border-ink"
                 onClick={() => p.onDraft(e.text)}
               >
                 {e.name}
@@ -77,10 +60,34 @@ export default function Compose(p: Props) {
             ))}
           </div>
 
-          <div id="request-privacy" className="mt-5 max-w-[68ch] text-sm text-soft">
-            <p>
-              <strong className="text-ink">Before you continue:</strong> remove names, phone numbers, passwords and anything confidential. The message is sent to Google&apos;s Gemini AI, and Google or the hosting provider may log or keep it. BriefReady&apos;s server does not store it. Your work is saved only in this browser.
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4">
+            <label htmlFor="request" className="text-lg font-bold">Client&apos;s message</label>
+            <p id="request-count" className={`text-sm ${tooLong ? "font-semibold text-[#b3123f]" : "text-soft"}`}>
+              {p.draft.trim().length.toLocaleString("en")} of {MAX_REQUEST.toLocaleString("en")} characters
+              {tooLong && ". Shorten the message to continue."}
             </p>
+          </div>
+          <textarea
+            id="request"
+            ref={box}
+            className="field mt-1 min-h-28 resize-y text-lg sm:min-h-32"
+            placeholder="Paste a WhatsApp message or email here"
+            value={p.draft}
+            disabled={!p.ready || p.busy}
+            aria-invalid={tooLong || (!!p.problem && !p.problem.canFallBack)}
+            aria-describedby="request-count request-privacy"
+            onChange={(e) => p.onDraft(e.target.value.slice(0, MAX_REQUEST * 2))}
+          />
+          <p id="request-privacy" className="mt-2 text-sm leading-snug text-soft">
+            <strong className="text-ink">Before you continue:</strong> remove personal details, passwords and anything confidential. Your text goes to Google&apos;s Gemini AI, and Google or the host may log or keep it. Our server does not store it. Your work is saved only in this browser.
+          </p>
+
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="submit" className="btn btn-dark min-h-12 px-6 text-lg" disabled={!p.ready || p.busy || tooLong}>
+              {p.busy ? "Reviewing the message…" : p.problem?.canFallBack ? "Try again" : "Review message"}
+            </button>
+            {p.busy && <button type="button" className="btn btn-line" onClick={p.onCancel}>Cancel</button>}
+            {p.hasReview && !p.busy && <button type="button" className="btn btn-line" onClick={p.onBack}>Back to current review</button>}
           </div>
           {!p.busy && hasContactDetails(p.draft) && (
             <p className="mt-3 flex flex-wrap items-center gap-x-3 bg-vague px-3 py-2">
@@ -106,13 +113,6 @@ export default function Compose(p: Props) {
             )}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="submit" className="btn btn-dark min-h-12 px-6 text-lg" disabled={!p.ready || p.busy || tooLong}>
-              {p.busy ? "Reviewing the message…" : p.problem?.canFallBack ? "Try again" : "Review message"}
-            </button>
-            {p.busy && <button type="button" className="btn btn-line" onClick={p.onCancel}>Cancel</button>}
-            {p.hasReview && !p.busy && <button type="button" className="btn btn-line" onClick={p.onBack}>Back to current review</button>}
-          </div>
           <div role="status">
             {p.busy && (
               <div className="working mt-4 overflow-hidden">
