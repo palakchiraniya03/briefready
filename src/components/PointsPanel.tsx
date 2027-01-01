@@ -25,7 +25,7 @@ export default function PointsPanel({ review, selected, onSelect, onChange }: { 
 
   return (
     <section id="points" aria-labelledby="points-title" className="min-w-0">
-      <h2 id="points-title" className="text-xl font-bold">Review</h2>
+      <h2 id="points-title" className="text-xl font-bold">Review and answers</h2>
       <p className="mt-1 text-sm text-soft">Check each point. Quotes are checked against the message, but only you can judge the meaning.</p>
 
       {conflicts.length > 0 && (
@@ -155,11 +155,11 @@ function Answer({ id, options, optionsLabel, onSave, extra }: { id: string; opti
   const input = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mt-1">
+    <div className="mt-1" data-answer>
       {optionsLabel && options.length > 0 && !open && <p className="text-sm"><span className="text-soft">{optionsLabel}:</span> {options.join(" / ")}</p>}
       {!open ? (
         <div className="flex flex-wrap items-center gap-2">
-          <button className="btn btn-line mt-2 min-h-10 text-sm" onClick={() => setOpen(true)}>Add client&apos;s answer</button>
+          <button data-open-answer className="btn btn-line mt-2 min-h-10 text-sm" onClick={() => setOpen(true)}>Add client&apos;s answer</button>
           {extra}
         </div>
       ) : (

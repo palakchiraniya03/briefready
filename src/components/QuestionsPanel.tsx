@@ -3,6 +3,7 @@
 import { questions, questionsText } from "@/lib/brief";
 import type { Review } from "@/lib/types";
 import CopyButton from "./CopyButton";
+import { goToAnswer } from "./go-to-answer";
 import type { Change } from "./ReviewScreen";
 
 export default function QuestionsPanel({ review, onChange }: { review: Review; onChange: Change }) {
@@ -53,6 +54,10 @@ export default function QuestionsPanel({ review, onChange }: { review: Review; o
             </div>
           )}
           <div className="mt-5"><CopyButton text={questionsText(review)} label="Copy questions" disabled={!questionsText(review)} /></div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
+            <p className="font-semibold">Got a reply?</p>
+            <button type="button" className="btn btn-line" onClick={goToAnswer}>Add the client&apos;s answers</button>
+          </div>
         </>
       )}
     </section>

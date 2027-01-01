@@ -72,6 +72,37 @@ test("conflicts, verified quotes and highlighting", async ({ page }) => {
   await expect(page.getByLabel("Pages", { exact: true })).toHaveValue("Three pages");
 });
 
+test("after copying the questions, both ways lead to the first answer box", async ({ page }) => {
+  await review(page, "Need a website for my bakery, quickly. People should see the menu");
+  await expect(page.getByRole("heading", { name: "Review and answers" })).toBeVisible();
+  await expect(page.getByText("Got a reply?")).toBeVisible();
+  const input = page.getByLabel("What did the client say?");
+
+  // The button under Copy questions, by keyboard.
+  await page.getByRole("button", { name: "Add the client's answers" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toBeInViewport();
+  await page.keyboard.type("Within 1 month");
+
+  // The link in the Next line goes back to the box that is already open, keeping what was typed.
+  await page.getByRole("button", { name: "add their answers" }).click();
+  await expect(input).toHaveCount(1);
+  await expect(input).toBeFocused();
+  await expect(input).toBeInViewport();
+  await expect(input).toHaveValue("Within 1 month");
+  await noSideScroll(page);
+});
+
+test("a possible conflict is answered before any open point", async ({ page }) => {
+  await page.getByRole("button", { name: "Café, contradicts itself" }).click();
+  await page.getByRole("button", { name: "Review message" }).click();
+  await page.getByRole("button", { name: "add their answers" }).click();
+  const conflict = page.getByRole("listitem").filter({ hasText: "One page or several pages" }).first();
+  await expect(conflict.getByLabel("What did the client say?")).toBeFocused();
+  await expect(conflict.getByLabel("What did the client say?")).toBeInViewport();
+});
+
 test("bad input gets a clear message", async ({ page }) => {
   await page.getByRole("button", { name: "Review message" }).click();
   await expect(page.getByText("Paste the client's message first")).toBeVisible();

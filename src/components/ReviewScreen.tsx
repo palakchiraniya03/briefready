@@ -4,6 +4,7 @@ import { useState } from "react";
 import { activeConflicts, readiness, viewPoints } from "@/lib/brief";
 import { CATEGORY_LABELS, type Review } from "@/lib/types";
 import BriefPanel from "./BriefPanel";
+import { goToAnswer } from "./go-to-answer";
 import MessagePanel from "./MessagePanel";
 import PointsPanel from "./PointsPanel";
 import QuestionsPanel from "./QuestionsPanel";
@@ -47,7 +48,7 @@ export default function ReviewScreen({ review, onChange }: { review: Review; onC
         {status.ready ? (
           <><strong>Next:</strong> read through the brief, then <a className="font-semibold underline underline-offset-4" href="#brief">copy it</a>.</>
         ) : (
-          <><strong>Next:</strong> <a className="font-semibold underline underline-offset-4" href="#questions">copy the questions</a>, send them to the client, then add each answer under Review.</>
+          <><strong>Next:</strong> <a className="font-semibold underline underline-offset-4" href="#questions">copy the questions</a> and send them to the client. When they reply, <button type="button" className="font-semibold underline underline-offset-4" onClick={goToAnswer}>add their answers</button>.</>
         )}
       </p>
       {NOTICE[review.source] && <p className="mt-4 max-w-[80ch] bg-vague px-3 py-2">{NOTICE[review.source]}</p>}
