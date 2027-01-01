@@ -65,6 +65,8 @@ const deliverable = z.object({
   title: z.string(),
   detail: z.string(),
   agreed: z.boolean(),
+  /** The model's quote was not found, so its description is not shown. */
+  unverified: z.boolean().optional(),
   /** Details waiting for an answer. Each is hidden once its category has nothing open. */
   open: z.array(z.object({ category: z.enum(CATEGORIES), text: z.string() })).optional(),
 });

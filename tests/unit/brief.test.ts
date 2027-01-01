@@ -86,6 +86,24 @@ describe("deliverable details", () => {
     expect(readiness(answerAll(bakery())).ready).toBe(true);
     expect(briefText(answerAll(bakery()))).not.toContain("To be confirmed");
   });
+  const unfound = (): Review => buildReview("Need a menu page", {
+    isProjectRequest: true, gaps: [], conflicts: [],
+    points: [{ category: "project", clarity: "clear", text: "A menu page", quotes: ["menu page"], question: "", options: [] }],
+    deliverables: [{ title: "Blog", detail: "Weekly posts", quote: "a weekly blog", toConfirm: [] }],
+  });
+  it("say To be confirmed for an unfound quote only while something is open", () => {
+    expect(briefText(unfound())).toContain("[ ] Blog: To be confirmed.");
+    const done = answerAll(unfound());
+    expect(readiness(done).ready).toBe(true);
+    expect(briefText(done).split("\n")).toContain("[ ] Blog");
+    expect(briefText(done)).not.toContain("To be confirmed");
+  });
+  it("keep text typed into an item whose quote was not found", () => {
+    const r = unfound();
+    r.deliverables[0] = { ...r.deliverables[0], detail: "One post a month", open: [], unverified: false };
+    expect(briefText(r)).toContain("[ ] Blog: One post a month");
+    expect(briefText(answerAll(r))).toContain("[ ] Blog: One post a month");
+  });
   it("keep the user's own wording", () => {
     const r = bakery();
     r.deliverables[0] = { ...r.deliverables[0], detail: "My text", open: [] };

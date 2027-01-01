@@ -139,7 +139,9 @@ export function deliverableText(r: Review, d: Deliverable): string {
   const waiting = (d.open ?? []).filter(
     (o) => viewPoints(r).some((p) => p.category === o.category && p.shown !== "confirmed") || activeConflicts(r).some((c) => c.category === o.category),
   );
-  return [d.detail, waiting.length && `${waiting.map((o) => o.text).join(", ")}: ${TBC}.`].filter(Boolean).join(" ");
+  // With no checked description, say so only while the brief still has something open.
+  const unknown = d.unverified && (openItems(r).length > 0 || !readiness(r).ready) && `${TBC}.`;
+  return [d.detail, unknown, waiting.length && `${waiting.map((o) => o.text).join(", ")}: ${TBC}.`].filter(Boolean).join(" ");
 }
 
 export function briefText(r: Review): string {

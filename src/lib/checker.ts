@@ -135,12 +135,13 @@ export function buildReview(request: string, output: ModelOutput, source: Review
 
   output.deliverables.forEach((d, i) => {
     const supported = findQuote(request, d.quote) !== null;
-    const detail = supported ? d.detail : `${TBC}.`;
+    const detail = supported ? d.detail : "";
     review.deliverables.push({
       id: `d${i}`,
       title: d.title,
       detail: !detail || /[.!?]$/.test(detail) ? detail : `${detail}.`,
       open: d.toConfirm,
+      ...(supported ? {} : { unverified: true }),
       agreed: false,
     });
   });
